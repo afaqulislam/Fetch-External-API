@@ -79,4 +79,6 @@ Failures return `{ "success": false, "message": "..." }` with HTTP 500 or 502. T
 
 Works on Vercel or any Node.js host. Run `npm run build` and `npm start` to verify the production build locally. The server must be able to reach the external API at runtime.
 
+Pushes to `main` trigger a new deployment on Vercel automatically.
+
 Generated build output, dependencies, and local environment files are excluded from Git via `.gitignore`.
