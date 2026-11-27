@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fetch External API
 
-## Getting Started
+A small Next.js App Router demo that fetches posts from a public API through a server-side route handler and renders them in a searchable, responsive grid with a purple monochrome interface.
 
-First, run the development server:
+## Features
+
+- Server route at `GET /api/external` that fetches posts and caches them for 5 minutes
+- Client-side search, manual refresh, retry on failure, shimmer loading skeletons, and an empty state
+- Shared TypeScript types used by both the route handler and the UI
+- Purple monochrome design with responsive layout, custom motion, and reduced-motion support
+- ESLint and TypeScript checks included
+
+## Tech stack
+
+- Next.js 15 — App Router, route handlers, Turbopack dev server
+- React 19 (RC)
+- TypeScript in strict mode
+- Tailwind CSS 3.4
+- Geist local fonts
+
+## Getting started
+
+Requires Node.js 18.18 or newer and npm. No API keys or environment variables are needed.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000, then use the button on the landing page to open the posts feed.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server on port 3000 |
+| `npm run build` | Create an optimized production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | Run ESLint with Next.js and TypeScript rules |
+| `npm run typecheck` | Run the TypeScript compiler without emitting files |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+app/
+  api/external/route.ts     Server route that fetches and caches the posts
+  fetch-posts/page.tsx      Client page: search, refresh, states, and post grid
+  page.tsx                  Landing page with request-flow overview
+  layout.tsx                Root layout, fonts, and metadata
+  globals.css               Theme tokens, animations, and base styles
+  favicon.ico               App icon
+components/
+  ambient-background.tsx    Shared purple glow and grain overlays
+lib/
+  types.ts                  Shared Post and API response types
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`GET /api/external` calls `https://jsonplaceholder.typicode.com/posts` and returns:
 
-## Deploy on Vercel
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "userId": 1,
+      "id": 1,
+      "title": "sunt aut facere...",
+      "body": "quia et suscipit..."
+    }
+  ]
+}
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Failures return `{ "success": false, "message": "..." }` with HTTP 500 or 502. The upstream response is revalidated every 300 seconds.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deployment
+
+Works on Vercel or any Node.js host. Run `npm run build` and `npm start` to verify the production build locally. The server must be able to reach the external API at runtime.
+
+Generated build output, dependencies, and local environment files are excluded from Git via `.gitignore`.

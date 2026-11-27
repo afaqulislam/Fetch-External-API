@@ -1,32 +1,35 @@
 import { NextResponse } from "next/server";
+import type { Post } from "@/lib/types";
 
-// Define the external API URL
 const EXTERNAL_API_URL = "https://jsonplaceholder.typicode.com/posts";
 
+export const revalidate = 300;
+
 export async function GET() {
-    try {
-        // Fetch data from the external API
-        const response = await fetch(EXTERNAL_API_URL);
+  try {
+    const response = await fetch(EXTERNAL_API_URL, {
+      next: { revalidate },
+    });
 
-        // Check if the response is not okay
-        if (!response.ok) {
-            return NextResponse.json(
-                { success: false, message: "Failed to fetch the data from the API" },
-                { status: response.status }
-            );
-        }
-
-        // Parse the response JSON
-        const data = await response.json();
-
-        // Return the fetched data
-        return NextResponse.json({ success: true, data });
-    } catch (error: any) {
-        // Handle errors during the fetch process
-        return NextResponse.json({
-            success: false,
-            message: "An error occurred while fetching the data!",
-            error: error.message, // Corrected typo
-        });
+    if (!response.ok) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `External API responded with status ${response.status}.`,
+        },
+        { status: 502 },
+      );
     }
+
+    const data: Post[] = await response.json();
+
+    return NextResponse.json({ success: true, data });
+  } catch (error) {
+    console.error("Failed to fetch external posts:", error);
+
+    return NextResponse.json(
+      { success: false, message: "Unable to reach the external API." },
+      { status: 500 },
+    );
+  }
 }
